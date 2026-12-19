@@ -46,4 +46,3 @@ async function loadSpans(id){
 loadRuns();
 </script></body></html>
 """
-EOF
