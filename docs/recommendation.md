@@ -22,9 +22,30 @@ Deployment setups considered:
 2. Docker compose with Postgres (for hosted/multi-user later).
 3. Embedded DuckDB in-process (for analytics-heavy forks).
 
-# Product choices left to you (experiments cannot settle)
-- Primary audience (solo devs vs teams vs enterprise).
-- Hosted vs self-host priority.
-- UI scope (CLI only, web dashboard, IDE extension).
-- Retention policy and redaction strictness.
+# Product choices (decided)
+
+## Primary audience
+Decision: solo developers using local coding agents.
+Rationale: single-file SQLite, no auth/roles, self-hostable; teams/enterprise need
+Postgres + auth, which is a later phase.
+Default: solo dev. Multi-user is opt-in via the Postgres backend.
+
+## Hosted vs self-host priority
+Decision: self-host first.
+Rationale: zero-ops single binary + SQLite file; hosted/multi-user requires
+Postgres and is deferred (see "When to revisit").
+Default: self-host. Hosted deployment is a future phase.
+
+## UI scope
+Decision: CLI + web dashboard (both shipped).
+Rationale: `view`/`watch` for terminal, FastAPI dashboard for browser; IDE extension
+has no precedent in the codebase and is deferred.
+Default: CLI + web dashboard. IDE extension is out of scope for v1.
+
+## Retention policy and redaction strictness
+Decision: retain all data by default; redact strictly before storage.
+Rationale: single file owned by the user, trivial backup/reset; secrets are stripped
+in adapters before reaching storage (idempotent re-ingest safe).
+Default: no automatic expiry (manual cleanup by deleting the db file); strict
+redaction of tokens/secrets in all adapters.
 EOF
