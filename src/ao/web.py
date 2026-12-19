@@ -33,7 +33,11 @@ INDEX_HTML = """<!doctype html>
 async function loadRuns(){
   const r=await fetch('/api/runs'); const runs=await r.json();
   const d=document.getElementById('runs');
-  d.innerHTML='<h2>Runs</h2><ul>'+runs.map(x=>'<li><a href="#" onclick="loadSpans(\''+x.run_id+'\')">'+x.run_id+' - '+(x.title||'')+'</a></li>').join('')+'</ul>';
+  d.innerHTML='<h2>Runs</h2><ul>'+runs.map((x,i)=>'<li><a href="#" data-i="'+i+'">'+x.run_id+' - '+(x.title||'')+'</a></li>').join('')+'</ul>';
+  d.querySelectorAll('a[data-i]').forEach(a=>{
+    const x=runs[+a.dataset.i];
+    a.addEventListener('click',e=>{e.preventDefault();loadSpans(x.run_id);});
+  });
 }
 async function loadSpans(id){
   const t0=performance.now();
