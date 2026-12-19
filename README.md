@@ -72,8 +72,7 @@ docs/recommendation.md).
 
 Current flow, reconstructed from the merged PRs:
 
-- Feature branches `pr/*` carry one change each.
-- They merge into `master` through pull requests (squash/merge commits as in PRs #1-#3).
+- Changes land through pull requests (squash/merge commits).
 - `master` is the integration and release line and is protected: direct pushes,
   force-pushes, and deletions are blocked; changes must land via PR with at least
   one approving review.
