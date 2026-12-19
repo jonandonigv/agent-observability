@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ao — pico</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+<style>
+:root { --pico-font-size: 90%; }
+.container-fluid { padding: 1rem; }
+aside { max-height: 90vh; overflow-y: auto; }
+.run-item { padding: .5rem .6rem; border-radius: var(--pico-border-radius); cursor: pointer; margin-bottom: .25rem; border: 1px solid transparent; }
+.run-item:hover { background: var(--pico-muted-border-color); }
+.run-item.active { background: var(--pico-primary-background); color: var(--pico-primary-inverse); }
+.run-title { font-size: .85rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-meta { font-size: .7rem; opacity: .7; }
+table { font-size: .78rem; }
+td, th { padding: .35rem .5rem; }
+tr.fail { background: rgba(220,38,38,.12); }
+.badge { display: inline-block; padding: .1rem .4rem; border-radius: 999px; font-size: .68rem; font-weight: 600; }
+.badge.ok { background: rgba(22,163,74,.15); color: #16a34a; }
+.badge.err { background: rgba(220,38,38,.15); color: #dc2626; }
+.badge.muted { background: var(--pico-muted-border-color); color: var(--pico-muted-color); }
+.kind { font-family: monospace; font-size: .72rem; }
+.name { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { text-align: center; padding: 2rem; opacity: .6; }
+.stats { display: flex; gap: 1rem; font-size: .8rem; margin-bottom: .5rem; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main class="container-fluid">
+  <div class="grid">
+    <aside>
+      <h1>agent-observability</h1>
+      <input type="search" id="runFilter" placeholder="Filter runs…">
+      <div id="runs"></div>
+    </aside>
+    <section>
+      <div class="stats" id="stats"></div>
+      <div class="grid">
+        <select id="kindFilter" aria-label="Kind filter"><option value="">All kinds</option></select>
+        <select id="statusFilter" aria-label="Status filter"><option value="">All status</option><option value="fail">Failing (exit≠0)</option><option value="completed">Completed</option></select>
+        <input type="search" id="search" placeholder="Search name / input…">
+      </div>
+      <div id="spans"></div>
+    </section>
+  </div>
+</main>
+<script>
+let allRuns=[], allSpans=[], activeRun=null;
+async function loadRuns(){
+  const r=await fetch('/api/runs?limit=1000'); allRuns=await r.json();
+  renderRuns();
+  if(allRuns.length) selectRun(allRuns[0].run_id);
+}
+function renderRuns(){
+  const q=document.getElementById('runFilter').value.toLowerCase();
+  const filtered=allRuns.filter(x=>(x.title||x.run_id).toLowerCase().includes(q));
+  const d=document.getElementById('runs');
+  d.innerHTML=filtered.map(x=>`<div class="run-item ${x.run_id===activeRun?'active':''}" data-id="${x.run_id}">
+    <div class="run-title">${x.title||x.run_id}</div>
+    <div class="run-meta">${x.source} · ${x.tool_calls} tools</div>
+  </div>`).join('');
+  d.querySelectorAll('.run-item').forEach(el=>{
+    el.addEventListener('click',()=>selectRun(el.dataset.id));
+  });
+}
+async function selectRun(id){
+  activeRun=id;
+  renderRuns();
+  const t0=performance.now();
+  const r=await fetch('/api/runs/'+encodeURIComponent(id)+'/spans');
+  allSpans=await r.json();
+  const fp=performance.now()-t0;
+  const kinds=[...new Set(allSpans.map(s=>s.kind))].sort();
+  const kf=document.getElementById('kindFilter');
+  const cur=kf.value;
+  kf.innerHTML='<option value="">All kinds</option>'+kinds.map(k=>`<option value="${k}">${k}</option>`).join('');
+  kf.value=cur;
+  renderSpans();
+  const failing=allSpans.filter(s=>{const e=(s.attributes||{}).exit;return e!==null&&e!==undefined&&e!==0;}).length;
+  document.getElementById('stats').innerHTML=`<span><b>${allSpans.length}</b> spans</span><span><b>${allSpans.filter(s=>s.kind==='tool_call').length}</b> tool calls</span><span><b style="color:#dc2626">${failing}</b> failing</span><span>first-paint <b>${fp.toFixed(1)}ms</b></span>`;
+}
+function isFail(s){ const e=(s.attributes||{}).exit; return s.kind==='tool_call' && e!==null && e!==undefined && e!==0; }
+function renderSpans(){
+  const kind=document.getElementById('kindFilter').value;
+  const status=document.getElementById('statusFilter').value;
+  const q=document.getElementById('search').value.toLowerCase();
+  let filtered=allSpans.filter(s=>{
+    if(kind && s.kind!==kind) return false;
+    if(status==='fail' && !isFail(s)) return false;
+    if(status==='completed' && s.status!=='completed') return false;
+    if(q){ const hay=(s.name||'')+' '+JSON.stringify(s.input||'')+' '+JSON.stringify(s.output||''); if(!hay.toLowerCase().includes(q)) return false; }
+    return true;
+  });
+  const tb=document.getElementById('spans');
+  if(!filtered.length){ tb.innerHTML='<div class="empty">No spans match.</div>'; return; }
+  tb.innerHTML='<figure><table role="grid"><thead><tr><th>Kind</th><th>Name</th><th>Status</th><th>Exit</th><th>Started</th></tr></thead><tbody>'+
+    filtered.map(s=>{
+      const fail=isFail(s);
+      const exit=(s.attributes||{}).exit;
+      return `<tr class="${fail?'fail':''}">
+        <td class="kind">${s.kind}</td>
+        <td class="name" title="${(s.name||'')}">${s.name||'—'}</td>
+        <td><span class="badge ${s.status==='completed'?'ok':'muted'}">${s.status}</span></td>
+        <td>${exit!==undefined?`<span class="badge ${exit===0?'ok':'err'}">${exit}</span>`:'—'}</td>
+        <td>${s.started_at?new Date(s.started_at).toLocaleTimeString():'—'}</td>
+      </tr>`;
+    }).join('')+'</tbody></table></figure>';
+}
+document.getElementById('runFilter').addEventListener('input',renderRuns);
+document.getElementById('kindFilter').addEventListener('change',renderSpans);
+document.getElementById('statusFilter').addEventListener('change',renderSpans);
+document.getElementById('search').addEventListener('input',renderSpans);
+loadRuns();
+</script>
+</body>
+</html>
+EOF

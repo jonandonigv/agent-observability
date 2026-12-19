@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 from fastapi import FastAPI, Query
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 import time
+import os
+import pathlib
 
 def make_app(storage):
     app = FastAPI(title="agent-observability")
@@ -20,33 +22,18 @@ def make_app(storage):
     def index():
         return HTMLResponse(INDEX_HTML)
 
+    @app.get("/proto/a", response_class=HTMLResponse)
+    def proto_a():
+        p = pathlib.Path(__file__).resolve().parents[2] / "prototypes" / "a-tokens.html"
+        return HTMLResponse(p.read_text())
+
+    @app.get("/proto/b", response_class=HTMLResponse)
+    def proto_b():
+        p = pathlib.Path(__file__).resolve().parents[2] / "prototypes" / "b-pico.html"
+        return HTMLResponse(p.read_text())
+
     return app
 
-INDEX_HTML = """<!doctype html>
-<html><head><meta charset=utf-8><title>ao</title>
-<style>body{font-family:system-ui;margin:2rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:.4rem}tr.err{background:#fee}</style>
-</head><body>
-<h1>agent-observability</h1>
-<div id=runs></div>
-<div id=spans></div>
-<script>
-async function loadRuns(){
-  const r=await fetch('/api/runs'); const runs=await r.json();
-  const d=document.getElementById('runs');
-  d.innerHTML='<h2>Runs</h2><ul>'+runs.map((x,i)=>'<li><a href="#" data-i="'+i+'">'+x.run_id+' - '+(x.title||'')+'</a></li>').join('')+'</ul>';
-  d.querySelectorAll('a[data-i]').forEach(a=>{
-    const x=runs[+a.dataset.i];
-    a.addEventListener('click',e=>{e.preventDefault();loadSpans(x.run_id);});
-  });
-}
-async function loadSpans(id){
-  const t0=performance.now();
-  const r=await fetch('/api/runs/'+encodeURIComponent(id)+'/spans'); const spans=await r.json();
-  const fp=performance.now()-t0;
-  const tb=document.getElementById('spans');
-  tb.innerHTML='<h2>Spans ('+spans.length+') first-paint '+fp.toFixed(1)+'ms</h2><table><tr><th>kind</th><th>name</th><th>status</th><th>time</th></tr>'+
-    spans.map(s=>'<tr class="'+(s.status==='error'?'err':'')+'"><td>'+s.kind+'</td><td>'+(s.name||'')+'</td><td>'+s.status+'</td><td>'+s.started_at+'</td></tr>').join('')+'</table>';
-}
-loadRuns();
-</script></body></html>
-"""
+_proto_a = pathlib.Path(__file__).resolve().parents[2] / "prototypes" / "a-tokens.html"
+INDEX_HTML = _proto_a.read_text() if _proto_a.exists() else "<h1>ao</h1>"
+EOF
