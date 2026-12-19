@@ -1,0 +1,6 @@
+{"type":"session_meta","timestamp":"2026-01-01T10:00:00Z","payload":{"id":"rollout-test","timestamp":"2026-01-01T10:00:00Z","cwd":"/tmp/proj","model":"gpt-5"}}
+{"type":"response_item","timestamp":"2026-01-01T10:00:01Z","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Hello"}]}}
+{"type":"response_item","timestamp":"2026-01-01T10:00:02Z","payload":{"type":"function_call","name":"shell","call_id":"c1","arguments":"{\"cmd\":\"ls\"}"}}
+{"type":"response_item","timestamp":"2026-01-01T10:00:03Z","payload":{"type":"function_call_output","call_id":"c1","output":"file.txt"}}
+{"type":"response_item","timestamp":"2026-01-01T10:00:04Z","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"There is file.txt"}]}}
+{"type":"event_msg","timestamp":"2026-01-01T10:00:05Z","payload":{"type":"task_complete"}}
