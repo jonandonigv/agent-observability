@@ -36,4 +36,3 @@ def make_app(storage):
 
 _proto_a = pathlib.Path(__file__).resolve().parents[2] / "prototypes" / "a-tokens.html"
 INDEX_HTML = _proto_a.read_text() if _proto_a.exists() else "<h1>ao</h1>"
-EOF

@@ -83,6 +83,11 @@ tr.fail:hover { background: var(--err-soft); filter: brightness(.97); }
 </style>
 </head>
 <body>
+<nav style="position:sticky;top:0;z-index:10;display:flex;gap:.75rem;align-items:center;padding:.5rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);font-size:.8rem;">
+  <span style="font-weight:600;">ao</span>
+  <a href="/" style="color:var(--accent);text-decoration:none;">Tokens (A)</a>
+  <a href="/proto/b" style="color:var(--text-muted);text-decoration:none;">Pico (B)</a>
+</nav>
 <div class="app">
   <aside class="sidebar">
     <h1>agent-observability</h1>
