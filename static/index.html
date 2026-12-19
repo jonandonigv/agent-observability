@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset=utf-8><title>ao static</title>
+<style>body{font-family:system-ui;margin:2rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:.4rem}tr.err{background:#fee}</style>
+</head><body>
+<h1>agent-observability (static)</h1>
+<p>Load export.json next to this file.</p>
+<div id=spans></div>
+<script>
+fetch('export.json').then(r=>r.json()).then(d=>{
+  const spans=d.spans||[];
+  const t0=performance.now();
+  document.getElementById('spans').innerHTML='<h2>Spans ('+spans.length+')</h2><table><tr><th>kind</th><th>name</th><th>status</th></tr>'+
+    spans.map(s=>'<tr class="'+(s.status==='error'?'err':'')+'"><td>'+s.kind+'</td><td>'+(s.name||'')+'</td><td>'+s.status+'</td></tr>').join('')+'</table>';
+  console.log('render ms', performance.now()-t0);
+});
+</script></body></html>
+EOF

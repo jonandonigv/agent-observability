@@ -129,5 +129,31 @@ def watch(engine, path, run, seconds):
             time.sleep(0.5)
     storage.close()
 
+@cli.command()
+@click.option("--engine", default="sqlite")
+@click.option("--path", default="ao.db")
+@click.option("--host", default="127.0.0.1")
+@click.option("--port", default=8000, type=int)
+def serve(engine, path, host, port):
+    import uvicorn
+    storage = make_storage(engine, path)
+    from ao.web import make_app
+    app = make_app(storage)
+    uvicorn.run(app, host=host, port=port)
+
+@cli.command()
+@click.option("--engine", default="sqlite")
+@click.option("--path", default="ao.db")
+@click.option("--run", required=True)
+@click.option("--out", default="export.json")
+def export(engine, path, run, out):
+    import json
+    storage = make_storage(engine, path)
+    data = {"run": storage.get_run(run).model_dump() if storage.get_run(run) else None,
+            "spans": [s.model_dump() for s in storage.spans_for_run(run)]}
+    with open(out, "w") as fh:
+        json.dump(data, fh)
+    click.echo(f"wrote {out} ({len(data['spans'])} spans)")
+
 if __name__ == "__main__":
     cli()
