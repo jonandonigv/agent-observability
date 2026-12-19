@@ -1,4 +1,4 @@
-"""Smoke tests for agent-observability."""
+"""Smoke tests for sessiontape."""
 
 import json
 import os

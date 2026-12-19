@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent-observability"
+name = "sessiontape"
 version = "0.1.0"
 description = "Open-source, self-hostable observability for local coding agents."
 readme = "README.md"

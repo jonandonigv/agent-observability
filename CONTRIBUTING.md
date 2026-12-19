@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in contributing to agent-observability.
+Thanks for your interest in contributing to sessiontape.
 
 ## Development setup
 

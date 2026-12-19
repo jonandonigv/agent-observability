@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 import time
 
 def make_app(storage):
-    app = FastAPI(title="agent-observability")
+    app = FastAPI(title="sessiontape")
 
     @app.get("/api/runs")
     def runs(limit: int = 100):
@@ -108,7 +108,7 @@ tr.fail:hover { background: var(--err-soft); filter: brightness(.97); }
 <body>
 <div class="app">
   <aside class="sidebar">
-    <h1>agent-observability</h1>
+    <h1>sessiontape</h1>
     <input id="runFilter" placeholder="Filter runs…" style="width:100%;padding:.45rem .6rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:.85rem;margin-bottom:.75rem;">
     <div id="runs"></div>
   </aside>
