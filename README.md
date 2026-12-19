@@ -79,8 +79,8 @@ Current flow, reconstructed from the merged PRs:
   one approving review.
 `master` is the default and only long-lived branch. Open PRs against `master`.
 
-## Product choices left to you
+## Product choices
 
-Primary audience, hosted vs self-host priority, UI scope, retention policy.
-See [docs/recommendation.md](docs/recommendation.md).
+Decided in [docs/recommendation.md](docs/recommendation.md): solo-dev audience,
+self-host first, CLI + web dashboard, retain-all with strict redaction.
 EOF
