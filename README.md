@@ -82,4 +82,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-License not yet chosen. See [LICENSE](LICENSE) (placeholder).
+Apache 2.0. See [LICENSE](LICENSE).

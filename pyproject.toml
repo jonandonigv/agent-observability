@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Open-source, self-hostable observability for local coding agents."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "See LICENSE" }
+license = { text = "Apache-2.0" }
 authors = [{ name = "jonandonigv" }]
 keywords = ["observability", "agents", "opencode", "claude-code", "codex", "tracing"]
 classifiers = [
