@@ -48,4 +48,3 @@ Rationale: single file owned by the user, trivial backup/reset; secrets are stri
 in adapters before reaching storage (idempotent re-ingest safe).
 Default: no automatic expiry (manual cleanup by deleting the db file); strict
 redaction of tokens/secrets in all adapters.
-EOF
