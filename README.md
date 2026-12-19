@@ -77,10 +77,7 @@ Current flow, reconstructed from the merged PRs:
 - `master` is the integration and release line and is protected: direct pushes,
   force-pushes, and deletions are blocked; changes must land via PR with at least
   one approving review.
-- `main` is a legacy long-lived branch kept for compatibility and is protected
-  the same way.
-
-`master` is the default branch. Open PRs against `master`.
+`master` is the default and only long-lived branch. Open PRs against `master`.
 
 ## Product choices left to you
 
