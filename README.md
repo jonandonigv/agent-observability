@@ -1,85 +1,85 @@
 # agent-observability
 
-Open-source, self-hostable observability for local coding agents. Prototype stage:
-storage engine settled on SQLite by experiment; product choices remain open (see
-[docs/recommendation.md](docs/recommendation.md)).
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)]()
+[![License](https://img.shields.io/badge/license-TBD-lightgrey)]()
 
-## What's here
+Open-source, self-hostable observability for local coding agents. Ingests
+sessions from OpenCode, Claude Code, and Codex into a normalized
+Run/Span/Event model, stores them in SQLite, and serves a read-only web
+dashboard for inspecting what your agent actually did.
 
-- `src/ao/model.py` - normalized Run / Span / Event model (pydantic).
-- `src/ao/adapters/` - parsers for OpenCode (tested on real sessions), Claude Code, Codex.
-- `src/ao/storage/` - SQLite, DuckDB, Postgres backends.
-- `src/ao/sync.py` - incremental sync + idempotent re-ingestion + redaction.
-- `src/ao/cli.py` - `ingest`, `runs`, `view`, `watch`, `serve`, `export`.
-- `src/ao/web.py` - FastAPI read-only dashboard (`serve`).
-- `experiments/bench.py` - storage/query engine comparison.
-- `docs/` - model spec, adapter notes, experiment results, recommendation, terminal/UI notes.
-- `static/index.html` - offline/air-gapped dashboard fallback (`export`).
+![Dashboard](docs/images/dashboard.png)
 
-## Requirements
+## Features
 
-Python 3.11+ and the runtime deps:
-
-```
-pip install duckdb pydantic click rich fastapi uvicorn pg8000
-```
+- **Normalized model:** Run / Span / Event with content-hash idempotency.
+- **Adapters:** OpenCode (tested on real sessions), Claude Code, Codex.
+- **Storage:** SQLite (default), DuckDB, Postgres. Selectable per command.
+- **CLI:** `ingest`, `runs`, `view`, `watch`, `serve`, `export`.
+- **Web dashboard:** sortable span table, filter by kind/status, search, dark mode.
+- **Redaction:** secrets stripped in adapters before storage.
+- **Incremental sync:** re-ingest is idempotent (content-hash dedup).
 
 ## Quick start
 
-```
+```bash
+# 1. Clone and install
+git clone https://github.com/jonandonigv/agent-observability.git
+cd agent-observability
+pip install -e ".[dev]"
+
+# 2. Ingest your agent sessions
 PYTHONPATH=src python -m ao.cli ingest --source opencode --engine sqlite --path ao.db
-PYTHONPATH=src python -m ao.cli runs --engine sqlite --path ao.db
-```
 
-Inspect one run as a tree:
-
-```
-PYTHONPATH=src python -m ao.cli view --engine sqlite --path ao.db --run <run_id>
-```
-
-Live-tail a run for a few seconds:
-
-```
-PYTHONPATH=src python -m ao.cli watch --engine sqlite --path ao.db --run <run_id> --seconds 5
-```
-
-Serve the read-only web dashboard (FastAPI):
-
-```
+# 3. Serve the dashboard
 PYTHONPATH=src python -m ao.cli serve --engine sqlite --path ao.db --port 8000
 ```
 
-Export one run for the offline static dashboard:
+Open http://127.0.0.1:8000.
+
+## CLI reference
+
+| Command | Description |
+|---------|-------------|
+| `ingest` | Parse agent sessions and store spans |
+| `runs` | List runs with token counts |
+| `view` | Render a run as a tree |
+| `watch` | Live-tail a run |
+| `serve` | Start the web dashboard |
+| `export` | Export one run as JSON |
+
+## Architecture
 
 ```
-PYTHONPATH=src python -m ao.cli export --engine sqlite --path ao.db --run <run_id> --out export.json
+src/ao/
+  model.py          Normalized Run/Span/Event (pydantic)
+  adapters/         OpenCode, Claude Code, Codex parsers
+  storage/          SQLite, DuckDB, Postgres backends
+  sync.py           Incremental sync + redaction
+  cli.py            Click CLI
+  web.py            FastAPI dashboard (single HTML page)
+static/             Offline dashboard fallback
+docs/               Model spec, adapter notes, experiments
 ```
 
-Storage engine is selectable per command via `--engine {sqlite,duckdb,postgres}` and
-`--path`. SQLite is the recommended default (see docs/experiments.md and
-docs/recommendation.md).
+## Storage
+
+SQLite is the recommended default (fastest ingest and query, zero ops).
+DuckDB and Postgres are available for analytics-heavy or multi-user setups.
 
 ## Docs
 
-- [docs/model.md](docs/model.md) - normalized model spec.
-- [docs/adapters.md](docs/adapters.md) - adapter notes.
-- [docs/experiments.md](docs/experiments.md) - storage/query benchmark.
-- [docs/recommendation.md](docs/recommendation.md) - engine + deployment recommendation.
-- [docs/terminal-interfaces.md](docs/terminal-interfaces.md) - terminal UI notes.
-- [docs/web-dashboard.md](docs/web-dashboard.md) - web dashboard comparison.
+- [Model spec](docs/model.md)
+- [Adapter notes](docs/adapters.md)
+- [Experiment results](docs/experiments.md)
+- [Storage recommendation](docs/recommendation.md)
+- [Terminal interfaces](docs/terminal-interfaces.md)
+- [Web dashboard](docs/web-dashboard.md)
 
-## Branching & contributions
+## Contributing
 
-Current flow, reconstructed from the merged PRs:
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- Changes land through pull requests (squash/merge commits).
-- `master` is the integration and release line and is protected: direct pushes,
-  force-pushes, and deletions are blocked; changes must land via PR with at least
-  one approving review.
-`master` is the default and only long-lived branch. Open PRs against `master`.
+## License
 
-## Product choices
-
-Decided in [docs/recommendation.md](docs/recommendation.md): solo-dev audience,
-self-host first, CLI + web dashboard, retain-all with strict redaction.
-EOF
+License not yet chosen. See [LICENSE](LICENSE) (placeholder).
