@@ -6,7 +6,7 @@ from .base import Storage
 class SQLiteStorage(Storage):
     def __init__(self, path: str):
         self.path = path
-        self.conn = sqlite3.connect(path)
+        self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.execute("PRAGMA journal_mode=WAL")
 
     def init(self):
