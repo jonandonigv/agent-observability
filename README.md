@@ -24,8 +24,8 @@ dashboard for inspecting what your agent actually did.
 
 ```bash
 # 1. Clone and install
-git clone https://github.com/jonandonigv/agent-observability.git
-cd agent-observability
+git clone https://github.com/jonandonigv/sessiontape.git
+cd sessiontape
 pip install -e ".[dev]"
 
 # 2. Ingest your agent sessions

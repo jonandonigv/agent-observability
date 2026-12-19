@@ -5,8 +5,8 @@ Thanks for your interest in contributing to sessiontape.
 ## Development setup
 
 ```bash
-git clone https://github.com/jonandonigv/agent-observability.git
-cd agent-observability
+git clone https://github.com/jonandonigv/sessiontape.git
+cd sessiontape
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
