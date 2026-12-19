@@ -1,0 +1,38 @@
+{
+  "sqlite": {
+    "ingest_seconds": 1.429,
+    "reingest_seconds": 0.84,
+    "reingest_skipped": 35,
+    "query_list_runs_seconds": 0.0003,
+    "query_spans_5runs_seconds": 0.0178,
+    "counts": {
+      "runs": 35,
+      "spans": 8001,
+      "events": 2187
+    }
+  },
+  "duckdb": {
+    "ingest_seconds": 5.626,
+    "reingest_seconds": 0.878,
+    "reingest_skipped": 35,
+    "query_list_runs_seconds": 0.0019,
+    "query_spans_5runs_seconds": 0.0144,
+    "counts": {
+      "runs": 35,
+      "spans": 8001,
+      "events": 2187
+    }
+  },
+  "postgres": {
+    "ingest_seconds": 4.452,
+    "reingest_seconds": 0.848,
+    "reingest_skipped": 35,
+    "query_list_runs_seconds": 0.0022,
+    "query_spans_5runs_seconds": 0.0413,
+    "counts": {
+      "runs": 35,
+      "spans": 8001,
+      "events": 2187
+    }
+  }
+}
